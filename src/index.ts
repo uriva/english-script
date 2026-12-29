@@ -8,7 +8,7 @@ import {
   green,
   yellow,
 } from "https://deno.land/std@0.123.0/fmt/colors.ts";
-import { functionBody, isPureFunction } from "./purity.ts";
+import { compilePureFunction, isPureFunction } from "./purity.ts";
 
 import { cache } from "https://deno.land/x/rmmbr@0.0.19/client/src/index.ts";
 
@@ -142,7 +142,7 @@ const iteration = async <Input, Output>(
     });
   }
   try {
-    const f = Function("x", functionBody(code)) as (input: Input) => Output;
+    const f = compilePureFunction<Input, Output>(code);
     const failures = opts.testCases.map(runTestCases(f)).filter((
       x: string | null,
     ) => x);
@@ -155,7 +155,7 @@ const iteration = async <Input, Output>(
         }`,
     });
   } catch (e) {
-    console.error(e, code, functionBody(code));
+    console.error(e, code);
     throw new Error("code does not compile");
   }
 };
